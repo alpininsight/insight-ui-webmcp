@@ -1,5 +1,9 @@
 # Insight UI WebMCP
 
+[![PyPI](https://img.shields.io/pypi/v/insight-ui-webmcp.svg)](https://pypi.org/project/insight-ui-webmcp/)
+[![CI](https://github.com/alpininsight/insight-ui-webmcp/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/alpininsight/insight-ui-webmcp/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/pypi/l/insight-ui-webmcp.svg)](LICENSE)
+
 **Let AI assistants use the features you choose on your Django website.**
 
 Expose tools that let an assistant list products, find the right page section,
@@ -50,6 +54,7 @@ that change data disabled until you have tested permissions and execution.
 | [`insight-ui-webmcp` on PyPI](https://pypi.org/project/insight-ui-webmcp/) | Django integration with management commands, host profiles and template tags. |
 | [`ais-webmcp` on PyPI](https://pypi.org/project/ais-webmcp/) | Creating, validating and managing manifests with a framework-independent Python CLI. Contains the shared schema and browser runtime. |
 | [`@alpininsightsolutions/webmcp` on npm](https://www.npmjs.com/package/@alpininsightsolutions/webmcp) | Integrating the shared browser runtime and TypeScript types into a JavaScript build. |
+| [`ais-webmcp` on crates.io](https://crates.io/crates/ais-webmcp) | Validating manifests and listing their tools from Rust or the command line. Provides the Rust library `ais_webmcp` and the CLI `ais-webmcp` (`validate` and `list`), without the browser runtime. Source: [ais-webmcp-rs](https://github.com/alpininsight/ais-webmcp-rs). |
 
 The Django adapter serves the runtime from the installed Core package.
 The Core runtime is also available as a versioned CDN asset.
@@ -63,7 +68,7 @@ The Core runtime is also available as a versioned CDN asset.
 
 | Guide | What it covers |
 | --- | --- |
-| [WebMCP guide](https://insight-ui-webmcp.alpininsight.ai/docs/guide/) | First steps and how the three packages fit together. |
+| [WebMCP guide](https://insight-ui-webmcp.alpininsight.ai/docs/guide/) | First steps and how the packages fit together. |
 | [Django documentation](https://insight-ui-webmcp.alpininsight.ai/docs/insight-ui-webmcp/) | Installation, settings, commands, static assets, host profiles and troubleshooting. |
 | [Core profiles and tool schemas](https://insight-ui-webmcp.alpininsight.ai/docs/ais-webmcp/profiles/) | How manifests describe tools, inputs and outputs. |
 | [Experimental declarative forms](https://github.com/alpininsight/insight-ui-webmcp/blob/develop/docs/declarative-api.md) | Django helpers for the experimental WebMCP form attributes. |
