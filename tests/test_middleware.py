@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import gzip
+
 import pytest
 from django.http import HttpResponse, JsonResponse
 from django.test import RequestFactory, override_settings
@@ -25,7 +27,7 @@ def _run(path="/", response=None, **request_kwargs):
 @override_settings(WEBMCP_ENABLED=True)
 def test_injects_script_into_html() -> None:
     body = _run().content.decode()
-    assert 'data-insight-ui-webmcp="register"' in body
+    assert 'data-insight-ui-webmcp="register"></script>' in body
     assert body.index("register") < body.index("</head>")
 
 
@@ -47,6 +49,17 @@ def test_skips_admin_and_json_and_already_wired() -> None:
 
 @pytest.mark.integration
 @override_settings(WEBMCP_ENABLED=True)
-def test_copies_csp_nonce() -> None:
+def test_copies_csp_nonce_without_extra_whitespace() -> None:
     body = _run(csp_nonce="abc123").content.decode()
-    assert 'nonce="abc123"' in body
+    assert 'data-insight-ui-webmcp="register" nonce="abc123"></script>' in body
+
+
+@pytest.mark.integration
+@override_settings(WEBMCP_ENABLED=True)
+def test_skips_encoded_responses() -> None:
+    compressed = gzip.compress(HTML.encode("utf-8"))
+    encoded = HttpResponse(compressed, content_type="text/html; charset=utf-8")
+    encoded["Content-Encoding"] = "gzip"
+    result = _run(response=encoded)
+    assert result.content == compressed
+    assert result["Content-Encoding"] == "gzip"
