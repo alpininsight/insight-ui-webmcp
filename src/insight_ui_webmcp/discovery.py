@@ -1,11 +1,15 @@
 """Derive starter tool handlers from Django views and forms (issue #16).
 
-Read-only by default: list/detail/template/function views become enabled
-read-only tools. Form views (anything with ``form_class`` or a
-create/update/delete base) become consequential tools that stay
-``enabled: False`` unless the host explicitly passes ``enable_writes``.
-Nothing here executes a view; it only describes candidate tools for the
-host to review, mirroring the manifest shape used by ``webmcp_prepare``.
+Read-only by default: list/detail/template views (and function views
+explicitly marked with ``webmcp_read_only = True``) become enabled
+read-only tools. Plain function views without an explicit read-only
+marker are skipped so potentially state-mutating views are never
+auto-enabled as read-only GET tools. Form views (anything with
+``form_class``, ``model`` + ``fields``, or a create/update/delete base)
+become consequential tools that stay ``enabled: False`` unless the host
+explicitly passes ``enable_writes``. Nothing here executes a view; it
+only describes candidate tools for the host to review, mirroring the
+manifest shape used by ``webmcp_prepare``.
 """
 
 from __future__ import annotations
@@ -15,6 +19,7 @@ from typing import Any
 
 from django import forms
 from django.urls import URLPattern, URLResolver, get_resolver
+from django.urls.converters import IntConverter, UUIDConverter
 from django.views.generic import (
     CreateView,
     DeleteView,
@@ -64,17 +69,43 @@ def _view_class(callback: Any) -> type | None:
     return getattr(callback, "view_class", None)
 
 
+def _resolve_form_class(view_class: type) -> type[forms.BaseForm] | None:
+    form_class = getattr(view_class, "form_class", None)
+    if form_class is not None:
+        return form_class
+    fields = getattr(view_class, "fields", None)
+    if fields is None:
+        return None
+    model = getattr(view_class, "model", None)
+    if model is None:
+        queryset = getattr(view_class, "queryset", None)
+        model = getattr(queryset, "model", None)
+    if model is None:
+        return None
+    return forms.modelform_factory(model, fields=fields)
+
+
 def _classify(callback: Any) -> tuple[bool, type[forms.BaseForm] | None] | None:
     """Return (is_write, form_class) or None when the view is not derivable."""
     view_class = _view_class(callback)
     if view_class is None:
-        return False, None  # plain function view: treat as read-only GET
-    form_class = getattr(view_class, "form_class", None)
+        if getattr(callback, "webmcp_read_only", False) is True:
+            return False, None
+        return None
+    form_class = _resolve_form_class(view_class)
     if issubclass(view_class, WRITE_BASES) or form_class is not None:
         return True, form_class
     if issubclass(view_class, READ_BASES):
         return False, None
     return None
+
+
+def _converter_property(converter: Any) -> dict[str, Any]:
+    if isinstance(converter, IntConverter):
+        return {"type": "integer"}
+    if isinstance(converter, UUIDConverter):
+        return {"type": "string", "format": "uuid"}
+    return {"type": "string"}
 
 
 def _walk(patterns, namespace: str = ""):
@@ -88,6 +119,19 @@ def _walk(patterns, namespace: str = ""):
 
 def _tool_id(url_name: str) -> str:
     return re.sub(r"[^a-z0-9_]+", "_", url_name.lower()).strip("_")
+
+
+def _unique_tool_id(base_id: str, seen: set[str]) -> str:
+    candidate = base_id or "tool"
+    if candidate not in seen:
+        seen.add(candidate)
+        return candidate
+    suffix = 2
+    while f"{candidate}_{suffix}" in seen:
+        suffix += 1
+    unique = f"{candidate}_{suffix}"
+    seen.add(unique)
+    return unique
 
 
 def derive_tools(urlconf: Any = None, *, enable_writes: bool = False) -> list[dict[str, Any]]:
@@ -104,17 +148,25 @@ def derive_tools(urlconf: Any = None, *, enable_writes: bool = False) -> list[di
         if classified is None:
             continue
         is_write, form_class = classified
-        tool_id = _tool_id(url_name)
-        if tool_id in seen:
-            continue
-        seen.add(tool_id)
+        tool_id = _unique_tool_id(_tool_id(url_name), seen)
         converters = getattr(pattern.pattern, "converters", {}) or {}
         if form_class is not None:
             schema = form_input_schema(form_class)
+            if converters:
+                required = list(schema.get("required", []))
+                for name, converter in converters.items():
+                    if name not in schema["properties"]:
+                        schema["properties"][name] = _converter_property(converter)
+                        if name not in required:
+                            required.append(name)
+                if required:
+                    schema["required"] = required
         else:
             schema = {
                 "type": "object",
-                "properties": {name: {"type": "string"} for name in converters},
+                "properties": {
+                    name: _converter_property(converter) for name, converter in converters.items()
+                },
             }
             if converters:
                 schema["required"] = list(converters)
