@@ -38,7 +38,18 @@ WebMCP is in preview. Browser use requires support for
    uv run python manage.py webmcp_install --yes    # apply
    ```
 
-3. Preview, create and validate a starter manifest from your Django project
+3. Append the Core runtime finder to your `STATICFILES_FINDERS` so Django can
+   serve the local WebMCP assets:
+
+   ```python
+   STATICFILES_FINDERS = [
+       "django.contrib.staticfiles.finders.FileSystemFinder",
+       "django.contrib.staticfiles.finders.AppDirectoriesFinder",
+       "insight_ui_webmcp.finders.CoreRuntimeFinder",
+   ]
+   ```
+
+4. Preview, create and validate a starter manifest from your Django project
    directory.
 
    ```bash
