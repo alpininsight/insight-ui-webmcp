@@ -59,7 +59,9 @@ WebMCP is in preview. Browser use requires support for
    ```
 
 The manifest describes the tools your site can expose. For browser use, configure
-Django staticfiles, load the runtime in your base template, and connect the
+Django staticfiles, load the runtime in your base template (or add
+`insight_ui_webmcp.middleware.WebMcpMiddleware` to `MIDDLEWARE` with
+`WEBMCP_ENABLED = True` to inject it into HTML responses automatically), and connect the
 tools to your application handlers. Start with a read-only tool and keep actions
 that change data disabled until you have tested permissions and execution.
 [Templates, static files and handlers](https://insight-ui-webmcp.alpininsight.ai/docs/insight-ui-webmcp/templates/)
