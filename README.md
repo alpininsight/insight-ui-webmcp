@@ -30,9 +30,26 @@ WebMCP is in preview. Browser use requires support for
    ```
 
 2. Add `insight_ui_webmcp` to your existing `INSTALLED_APPS`. The adapter works
-   with Django and offers an optional Insight UI integration.
+   with Django and offers an optional Insight UI integration. Or let the
+   installer wire settings and base template for you (dry-run by default):
 
-3. Preview, create and validate a starter manifest from your Django project
+   ```bash
+   uv run python manage.py webmcp_install          # preview the diff
+   uv run python manage.py webmcp_install --yes    # apply
+   ```
+
+3. Append the Core runtime finder to your `STATICFILES_FINDERS` so Django can
+   serve the local WebMCP assets:
+
+   ```python
+   STATICFILES_FINDERS = [
+       "django.contrib.staticfiles.finders.FileSystemFinder",
+       "django.contrib.staticfiles.finders.AppDirectoriesFinder",
+       "insight_ui_webmcp.finders.CoreRuntimeFinder",
+   ]
+   ```
+
+4. Preview, create and validate a starter manifest from your Django project
    directory.
 
    ```bash
