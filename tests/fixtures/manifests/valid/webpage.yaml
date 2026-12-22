@@ -49,6 +49,9 @@ tools:
         - contact
     required:
     - section
+  outputSchema:
+    description: Acknowledgement that the page scrolled or navigated to the named
+      section.
   annotations:
     readOnlyHint: false
   group: navigation
@@ -95,9 +98,9 @@ tools:
   group: content
 - id: list_products
   name: List products
-  description: 'List the published product cards of this page with name, title, status
+  description: List the published product cards of this page with name, title, status
     (for example Private Beta) and a short description. Returns at most 12 entries;
-    no side effects.'
+    no side effects.
   consequential: false
   inputSchema:
     type: object
@@ -141,6 +144,8 @@ tools:
   inputSchema:
     type: object
     properties: {}
+  outputSchema:
+    description: Acknowledgement that the requested legal page was opened.
   annotations:
     readOnlyHint: false
   group: legal_contact
@@ -157,6 +162,8 @@ tools:
         description: Subscriber email address
     required:
     - email
+  outputSchema:
+    description: Acknowledgement of the newsletter subscription request.
   enabled: false
   annotations:
     readOnlyHint: false
@@ -169,6 +176,8 @@ tools:
   inputSchema:
     type: object
     properties: {}
+  outputSchema:
+    description: Acknowledgement that an assisted conversation was started.
   annotations:
     readOnlyHint: false
   group: legal_contact
