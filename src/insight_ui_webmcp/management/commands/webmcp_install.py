@@ -32,14 +32,18 @@ def _settings_path(explicit: str | None) -> Path:
     return Path(module.__file__)
 
 
+def _sorted_candidates(paths) -> list[Path]:
+    return sorted(paths, key=lambda p: (len(p.parts), p.as_posix()))
+
+
 def _template_path(explicit: str | None) -> Path | None:
     if explicit:
         return Path(explicit)
     candidates: list[Path] = []
     for engine in getattr(settings, "TEMPLATES", []):
         for directory in engine.get("DIRS", []):
-            candidates.extend(Path(directory).rglob("base.html"))
-    candidates.extend(Path.cwd().rglob("templates/**/base.html"))
+            candidates.extend(_sorted_candidates(Path(directory).rglob("base.html")))
+    candidates.extend(_sorted_candidates(Path.cwd().rglob("templates/**/base.html")))
     return candidates[0] if candidates else None
 
 
