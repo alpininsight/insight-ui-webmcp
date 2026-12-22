@@ -35,6 +35,8 @@ class WebMcpMiddleware:
             return response
         if getattr(response, "streaming", False):
             return response
+        if response.has_header("Content-Encoding"):
+            return response
         body = response.content.decode(response.charset or "utf-8", errors="replace")
         if MARKER in body or "</head>" not in body:
             return response
@@ -42,7 +44,7 @@ class WebMcpMiddleware:
         nonce = getattr(request, "csp_nonce", None)
         nonce_attr = format_html(' nonce="{}"', nonce) if nonce else ""
         script = format_html(
-            '<script src="{}" defer {} {}></script>',
+            '<script src="{}" defer {}{}></script>',
             register_url(),
             mark_safe(MARKER),
             nonce_attr,
