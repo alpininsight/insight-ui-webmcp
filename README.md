@@ -30,9 +30,26 @@ WebMCP is in preview. Browser use requires support for
    ```
 
 2. Add `insight_ui_webmcp` to your existing `INSTALLED_APPS`. The adapter works
-   with Django and offers an optional Insight UI integration.
+   with Django and offers an optional Insight UI integration. Or let the
+   installer wire settings and base template for you (dry-run by default):
 
-3. Preview, create and validate a starter manifest from your Django project
+   ```bash
+   uv run python manage.py webmcp_install          # preview the diff
+   uv run python manage.py webmcp_install --yes    # apply
+   ```
+
+3. Append the Core runtime finder to your `STATICFILES_FINDERS` so Django can
+   serve the local WebMCP assets:
+
+   ```python
+   STATICFILES_FINDERS = [
+       "django.contrib.staticfiles.finders.FileSystemFinder",
+       "django.contrib.staticfiles.finders.AppDirectoriesFinder",
+       "insight_ui_webmcp.finders.CoreRuntimeFinder",
+   ]
+   ```
+
+4. Preview, create and validate a starter manifest from your Django project
    directory.
 
    ```bash
@@ -42,7 +59,9 @@ WebMCP is in preview. Browser use requires support for
    ```
 
 The manifest describes the tools your site can expose. For browser use, configure
-Django staticfiles, load the runtime in your base template, and connect the
+Django staticfiles, load the runtime in your base template (or add
+`insight_ui_webmcp.middleware.WebMcpMiddleware` to `MIDDLEWARE` with
+`WEBMCP_ENABLED = True` to inject it into HTML responses automatically), and connect the
 tools to your application handlers. Start with a read-only tool and keep actions
 that change data disabled until you have tested permissions and execution.
 [Templates, static files and handlers](https://insight-ui-webmcp.alpininsight.ai/docs/insight-ui-webmcp/templates/)
