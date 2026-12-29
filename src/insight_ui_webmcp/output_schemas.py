@@ -3,7 +3,11 @@
 The installed ais-webmcp dependency owns manifest validation and browser
 registration. This adapter declares result shapes without changing Core.
 Schemas name only values the webpage tool contract already returns.
-``subscribe_newsletter`` stays disabled and has no declared result schema.
+Navigation and consequential tools declare a description-only schema:
+their handlers publish no stable result shape, so no type or fields are
+invented, but every generated tool still carries an ``outputSchema`` and
+the generated manifest validates without missing-schema findings.
+``subscribe_newsletter`` stays disabled until a host enables it.
 """
 
 from __future__ import annotations
@@ -15,8 +19,8 @@ from typing import Any
 _INPUT_KEYS = ("inputSchema", "parameters", "input_schema")
 _DEFAULT_MAX_PRODUCTS = 12
 
-# Read-only webpage tools. Navigation and consequential tools are omitted:
-# their handlers do not publish a stable result shape in this package.
+# Read-only webpage tools with a typed result schema. Navigation and
+# consequential tools get a description-only schema below.
 _READ_ONLY_WEBPAGE_TOOLS = (
     "list_sections",
     "get_section",
@@ -38,7 +42,7 @@ def max_products() -> int:
 
 
 def webpage_output_schemas() -> dict[str, dict[str, Any]]:
-    """JSON Schemas for read-only webpage tools, keyed by tool id."""
+    """JSON Schemas for all shipped webpage tools, keyed by tool id."""
     limit = max_products()
     return {
         "list_sections": {
@@ -76,6 +80,18 @@ def webpage_output_schemas() -> dict[str, dict[str, Any]]:
         },
         "get_contact": {
             "description": "Public contact details for this host.",
+        },
+        "go_to_section": {
+            "description": "Acknowledgement that the page scrolled or navigated to the named section.",
+        },
+        "open_legal": {
+            "description": "Acknowledgement that the requested legal page was opened.",
+        },
+        "subscribe_newsletter": {
+            "description": "Acknowledgement of the newsletter subscription request.",
+        },
+        "start_conversation": {
+            "description": "Acknowledgement that an assisted conversation was started.",
         },
     }
 

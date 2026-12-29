@@ -63,6 +63,9 @@
           "section"
         ]
       },
+      "outputSchema": {
+        "description": "Acknowledgement that the page scrolled or navigated to the named section."
+      },
       "annotations": {
         "readOnlyHint": false
       },
@@ -187,6 +190,9 @@
         "type": "object",
         "properties": {}
       },
+      "outputSchema": {
+        "description": "Acknowledgement that the requested legal page was opened."
+      },
       "annotations": {
         "readOnlyHint": false
       },
@@ -210,6 +216,9 @@
           "email"
         ]
       },
+      "outputSchema": {
+        "description": "Acknowledgement of the newsletter subscription request."
+      },
       "enabled": false,
       "annotations": {
         "readOnlyHint": false,
@@ -225,6 +234,9 @@
       "inputSchema": {
         "type": "object",
         "properties": {}
+      },
+      "outputSchema": {
+        "description": "Acknowledgement that an assisted conversation was started."
       },
       "annotations": {
         "readOnlyHint": false

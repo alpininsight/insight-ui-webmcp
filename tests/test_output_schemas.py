@@ -39,7 +39,11 @@ def _schemas_are_draft_2020_12(schema: dict) -> None:
 
 def test_readonly_webpage_tools_match_the_shipped_contract() -> None:
     schemas = webpage_output_schemas()
-    assert tuple(schemas) == readonly_webpage_tool_ids()
+    assert tuple(schemas)[: len(readonly_webpage_tool_ids())] == readonly_webpage_tool_ids()
+    # Navigation and consequential tools declare a description-only schema
+    # so the generated manifest validates without missing-schema findings.
+    for tool_id in ("go_to_section", "open_legal", "subscribe_newsletter", "start_conversation"):
+        assert set(schemas[tool_id]) == {"description"}
     for schema in schemas.values():
         _schemas_are_draft_2020_12(schema)
 
@@ -77,7 +81,7 @@ def test_builtin_schemas_do_not_invent_product_or_contact_fields() -> None:
 
 
 @pytest.mark.parametrize("path", [WEBPAGE_JSON, WEBPAGE_YAML])
-def test_committed_webpage_fixture_declares_readonly_output_schemas(path: Path) -> None:
+def test_committed_webpage_fixture_declares_output_schemas_for_all_tools(path: Path) -> None:
     payload = _load(path)
     stripped = copy.deepcopy(payload)
     for tool in stripped["tools"]:
@@ -87,14 +91,13 @@ def test_committed_webpage_fixture_declares_readonly_output_schemas(path: Path) 
     by_id = {tool["id"]: tool for tool in payload["tools"]}
     for tool_id, schema in webpage_output_schemas().items():
         assert by_id[tool_id]["outputSchema"] == schema
+    for tool_id in readonly_webpage_tool_ids():
         assert by_id[tool_id]["annotations"]["readOnlyHint"] is True
+    assert all("outputSchema" in tool for tool in payload["tools"])
 
     subscribe = by_id["subscribe_newsletter"]
     assert subscribe["consequential"] is True
     assert subscribe["enabled"] is False
-    assert "outputSchema" not in subscribe
-    for tool_id in ("go_to_section", "open_legal", "start_conversation"):
-        assert "outputSchema" not in by_id[tool_id]
 
 
 def test_json_and_yaml_webpage_fixtures_match() -> None:
