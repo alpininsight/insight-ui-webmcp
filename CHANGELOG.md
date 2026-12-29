@@ -1,3 +1,24 @@
+# Unreleased
+
+- Add `webmcp_install`, which wires the host settings and base template for
+  the adapter. It is a dry run by default and prints a unified diff;
+  `--yes` applies the changes, and running it again is idempotent (#17).
+- Add the optional `WebMcpMiddleware`, which injects the WebMCP runtime into
+  HTML responses. It is opt-in via `WEBMCP_ENABLED`, acts on `text/html`
+  only, skips the admin, copies the CSP nonce and leaves pages that already
+  load the runtime untouched (#18).
+- Add `webmcp_discover`, which derives read-only tool candidates from views
+  and forms. Form and write tools are marked consequential and stay disabled
+  unless `--enable-writes` is given (#19).
+- `webmcp_prepare` declares `outputSchema` for all read-only `webpage`
+  tools (#21).
+- Harden the installer wiring, the template lookup and the middleware
+  injection (#23).
+- README: lead with the Django adapter benefits (#7), add badges and the
+  Rust crate reference (#11), and add the `STATICFILES_FINDERS` step to the
+  Quickstart (#20). Add a root `llms.txt` (#10).
+- Update Django to 6.1.4 for CVE-2026-132092 and CVE-2026-124827 (#24).
+
 # 0.2.0 (2026-11-13)
 
 - README: the Core browser runtime is published on npm as
